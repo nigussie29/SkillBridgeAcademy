@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { getAiLessonProgress } from "../../services/aiLessonProgress.js";
 import CodingAndLumineryLab from "../../components/learning/CodingAndLumineryLab.jsx";
 
 // Unpublished lesson draft: no route or course metadata until regression and
@@ -35,6 +37,20 @@ print("Selected k:", best_k)
 print("Held-out test accuracy:", round(model.score(X_test, y_test), 3))`;
 
 export default function AIFoundationsLessonTwelve() {
+  const { user, loading: authLoading } = useAuth();
+  const userId = user?.id;
+  const [progress, setProgress] = useState(null);
+  useEffect(() => {
+    let live = true;
+    setProgress(null);
+    if (userId) {
+      getAiLessonProgress(userId, "ai-foundations-m1-l12")
+        .then(result => { if (live) setProgress({ userId, result }); })
+        .catch(() => { if (live) setProgress({ userId, error: true }); });
+    }
+    return () => { live = false; };
+  }, [userId]);
+  const currentProgress = progress?.userId === userId ? progress : null;
   const [fold, setFold] = useState(0);
   const [answers, setAnswers] = useState({});
   const [checked, setChecked] = useState(false);
@@ -96,6 +112,9 @@ export default function AIFoundationsLessonTwelve() {
         />
         <section className="academy-lesson-section space-y-5 p-7">
           <h2 className="text-2xl font-black">Knowledge check</h2>
+          <div className="rounded-xl border border-slate-200 p-4" aria-live="polite">
+            {authLoading ? "Checking account…" : !userId ? "Sign in to view account progress." : !currentProgress ? "Loading account progress…" : currentProgress.error ? "Could not load saved Lesson 12 progress." : currentProgress.result ? `Previously saved: ${currentProgress.result.score}/${currentProgress.result.total_questions}` : "No saved Lesson 12 result."}
+          </div>
           <p>Answer all four questions and check your reasoning. This unpublished draft does not save account progress.</p>
           {questions.map((q, i) => <fieldset key={i} className="space-y-3 border-b border-slate-200 pb-5">
             <legend className="font-bold">{i + 1}. {q.prompt}</legend>
