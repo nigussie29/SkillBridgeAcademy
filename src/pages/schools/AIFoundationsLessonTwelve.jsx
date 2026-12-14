@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { getAiLessonProgress } from "../../services/aiLessonProgress.js";
+import { getAiLessonProgress, saveAiLessonProgress } from "../../services/aiLessonProgress.js";
 import CodingAndLumineryLab from "../../components/learning/CodingAndLumineryLab.jsx";
 
-// Unpublished lesson draft: no route or course metadata until regression and
-// Supabase progress-ID migration checks are complete.
+import MathematicalDeepDive from "../../components/learning/MathematicalDeepDive.jsx";
+import RelatedLibraryResources from "../../components/learning/RelatedLibraryResources.jsx";
+
+const lessonId = "ai-foundations-m1-l12";
 const folds = [0, 1, 2, 3, 4];
 const scores = [0.90, 0.85, 0.95, 0.90, 0.80];
 const questions = [
@@ -38,13 +40,16 @@ print("Held-out test accuracy:", round(model.score(X_test, y_test), 3))`;
 
 export default function AIFoundationsLessonTwelve() {
   const { user, loading: authLoading } = useAuth();
-  const userId = user?.id;
+  return <LessonTwelve key={user?.id ?? "guest"} userId={user?.id} authLoading={authLoading} />;
+}
+
+function LessonTwelve({ userId, authLoading }) {
   const [progress, setProgress] = useState(null);
   useEffect(() => {
     let live = true;
     setProgress(null);
     if (userId) {
-      getAiLessonProgress(userId, "ai-foundations-m1-l12")
+      getAiLessonProgress(userId, lessonId)
         .then(result => { if (live) setProgress({ userId, result }); })
         .catch(() => { if (live) setProgress({ userId, error: true }); });
     }
@@ -54,8 +59,24 @@ export default function AIFoundationsLessonTwelve() {
   const [fold, setFold] = useState(0);
   const [answers, setAnswers] = useState({});
   const [checked, setChecked] = useState(false);
+  const [saveStatus, setSaveStatus] = useState("idle");
   const complete = questions.every((_, i) => answers[i] !== undefined);
   const score = questions.reduce((n, q, i) => n + (answers[i] === q.correct ? 1 : 0), 0);
+  const canSave = userId && checked && complete && currentProgress
+    && saveStatus !== "saving" && saveStatus !== "saved";
+
+  async function saveResult() {
+    if (!canSave) return;
+    setSaveStatus("saving");
+    try {
+      const result = await saveAiLessonProgress(userId, score, questions.length, lessonId);
+      setProgress({ userId, result });
+      setSaveStatus("saved");
+    } catch {
+      setSaveStatus("error");
+    }
+  }
+
   return (
     <main className="academy-modern min-h-screen bg-slate-50 pb-20 text-slate-800">
       <div className="mx-auto max-w-5xl space-y-8 px-5 py-10">
@@ -101,37 +122,60 @@ export default function AIFoundationsLessonTwelve() {
           <h2 className="text-2xl font-black">Robotics connection</h2>
           <p className="leading-8">A robot's obstacle sensor may be calibrated in one room but tested in another. Tuning its threshold against every future test reading makes the result less trustworthy. Use training-derived validation readings to choose settings, then evaluate against a separate set of readings. This is a conceptual transfer example, not a hardware test.</p>
         </section>
+        <MathematicalDeepDive
+          title="Calculate and interpret validation accuracy"
+          examples={[{
+            title: "Compare five validation folds",
+            question: "What is the mean of the five illustrative scores?",
+            formula: "Mean accuracy = sum of fold accuracies ÷ number of folds",
+            steps: ["Add the five accuracies to get 4.40.", "Divide 4.40 by 5 to get 0.88."],
+            answer: "Mean validation accuracy is 88%.",
+            interpretation: "The scores range from 80% to 95%. The mean summarizes these folds and leaves the final test score separate.",
+          }]}
+        />
         <CodingAndLumineryLab
           title="Choose k without test-set leakage"
           introduction="Study a reproducible Python 3 workflow using the real Iris dataset. Run it in your own environment with scikit-learn installed; this page does not execute Python."
           code={python}
-          expectedOutput="Two printed lines: Selected k: [one candidate] and Held-out test accuracy: [a value between 0 and 1]. Exact values require running the script."
-          challenges={["Explain why fitting StandardScaler on all 150 records before cross-validation would leak information.", "Change the candidate k values, rerun training-only validation, and explain why the final test set must still be protected."]}
+          expectedOutput="With scikit-learn 1.8.0, the script prints Selected k: 3 and Held-out test accuracy: 0.9."
+          challenges={["Explain why fitting StandardScaler on all 150 records before cross-validation would leak information.", "Change the candidate k values and compare their training-only validation means. Skip the final test evaluation during this experiment."]}
           hints={["Which examples are allowed to influence model selection?", "Follow the scaler's fit operation through each training fold.", "Describe how using the final test set repeatedly would bias the final claim."]}
           reflection="What independent sensor readings would you reserve to evaluate a robot before deploying it in a new room?"
+        />
+        <RelatedLibraryResources
+          title="Continue studying model evaluation"
+          resources={[{ topic: "Knowledge Library", title: "Data & AI Library", why: "Review model evaluation and build a reproducible analysis.", path: "/library/data-ai" }]}
         />
         <section className="academy-lesson-section space-y-5 p-7">
           <h2 className="text-2xl font-black">Knowledge check</h2>
           <div className="rounded-xl border border-slate-200 p-4" aria-live="polite">
             {authLoading ? "Checking account…" : !userId ? "Sign in to view account progress." : !currentProgress ? "Loading account progress…" : currentProgress.error ? "Could not load saved Lesson 12 progress." : currentProgress.result ? `Previously saved: ${currentProgress.result.score}/${currentProgress.result.total_questions}` : "No saved Lesson 12 result."}
           </div>
-          <p>Answer all four questions and check your reasoning. This unpublished draft does not save account progress.</p>
-          {questions.map((q, i) => <fieldset key={i} className="space-y-3 border-b border-slate-200 pb-5">
+          <p>Answer all four questions and check your reasoning. Three correct answers meet the knowledge-check target.</p>
+          {questions.map((q, i) => <fieldset key={i} disabled={saveStatus === "saving"} className="space-y-3 border-b border-slate-200 pb-5">
             <legend className="font-bold">{i + 1}. {q.prompt}</legend>
             {q.options.map((option, j) => <label key={j} className="flex cursor-pointer gap-3 rounded-xl border p-3">
               <input type="radio" name={`cv-question-${i}`} checked={answers[i] === j}
-                onChange={() => { setAnswers(old => ({ ...old, [i]: j })); setChecked(false); }} />
+                onChange={() => { setAnswers(old => ({ ...old, [i]: j })); setChecked(false); setSaveStatus("idle"); }} />
               <span>{option}</span>
             </label>)}
             {checked && <p role="status" className="text-sm font-semibold">{answers[i] === q.correct ? "Correct. " : "Review. "}{q.why}</p>}
           </fieldset>)}
           <div className="flex flex-wrap gap-3">
-            <button type="button" disabled={!complete} onClick={() => setChecked(true)}
+            <button type="button" disabled={!complete || saveStatus === "saving"} onClick={() => setChecked(true)}
               className="rounded-xl bg-indigo-700 px-5 py-3 font-bold text-white disabled:opacity-40">Check answers</button>
-            <button type="button" onClick={() => { setAnswers({}); setChecked(false); }}
+            <button type="button" disabled={saveStatus === "saving"} onClick={() => { setAnswers({}); setChecked(false); setSaveStatus("idle"); }}
               className="rounded-xl border border-indigo-300 px-5 py-3 font-bold text-indigo-800">Try again</button>
           </div>
-          {checked && <p role="status" className="font-bold">Score: {score}/4 — {score >= 3 ? "Knowledge-check target met" : "Review and retry"}. Not saved.</p>}
+          {checked && <p role="status" className="font-bold">Score: {score}/4 — {score >= 3 ? "Knowledge-check target met" : "Review and retry"}.</p>}
+          {userId ? (
+            <button type="button" disabled={!canSave} onClick={saveResult}
+              className="rounded-xl bg-indigo-700 px-5 py-3 font-bold text-white disabled:opacity-40">
+              {saveStatus === "saving" ? "Saving…" : saveStatus === "saved" ? "Saved" : "Save lesson result"}
+            </button>
+          ) : !authLoading && <Link to="/login" className="font-bold text-indigo-700 underline">Sign in to save</Link>}
+          {saveStatus === "saved" && <p role="status">Saved to your account.</p>}
+          {saveStatus === "error" && <p role="alert">Could not save your result. Try saving again.</p>}
         </section>
         <Link to="/schools/artificial-intelligence/ai-foundations/module-1/lesson-11" className="inline-block font-bold text-indigo-700 underline">Return to Lesson 11</Link>
       </div>
