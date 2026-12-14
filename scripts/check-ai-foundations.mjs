@@ -13,7 +13,7 @@ const sqlExpanded = read("supabase/migrations/20261030_ai_lessons_expand.sql");
 const libraryResources = read("src/components/learning/RelatedLibraryResources.jsx");
 const seenIds = new Set();
 const published = aiFoundationsCourse.lessons.filter((lesson) => lesson.status === "available");
-const lessonWords = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+const lessonWords = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen"];
 assert.ok(published.length <= lessonWords.length, "Extend integrity test lesson filename mapping before publishing additional lessons");
 
 assert.equal(aiFoundationsCourse.certificateAvailable, false, "No unverified course certificates");
@@ -114,3 +114,11 @@ console.log("PASS: Lesson 12 quiz and train/test separation source contracts");
 
 console.log("PASS: Course metadata, legacy progress API, and migration presence");
 console.log("NOTE: Source checks only. They do not verify Supabase migration execution, live quiz saves, or production browser behavior.");
+
+const lesson13 = read("src/pages/schools/AIFoundationsLessonThirteen.jsx");
+assert.ok(lesson12.includes("module-1/lesson-13"), "Lesson 12 links to Lesson 13");
+assert.match(lesson13, /aria-pressed=\{k === selectedK\}/, "Lesson 13 exposes the selected graph bar");
+assert.match(lesson13, /const canSave = userId && checked && complete/, "Lesson 13 requires checked answers before saving");
+assert.match(lesson13, /saveAiLessonProgress\(userId, score, questions.length, lessonId\)/, "Lesson 13 saves its own result");
+assert.match(lesson13, /getAiLessonProgress\(userId, lessonId\)/, "Lesson 13 restores its own result");
+assert.match(lesson13, /search.fit\(x_train, y_train\)/, "Lesson 13 searches only training data");
