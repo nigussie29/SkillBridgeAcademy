@@ -178,6 +178,7 @@ function LessonTwelve({ userId, authLoading }) {
           {saveStatus === "error" && <p role="alert">Could not save your result. Try saving again.</p>}
         </section>
         <Link to="/schools/artificial-intelligence/ai-foundations/module-1/lesson-11" className="inline-block font-bold text-indigo-700 underline">Return to Lesson 11</Link>
+        <Link to="/schools/artificial-intelligence/ai-foundations/module-1/lesson-13" className="ml-4 inline-block font-bold text-indigo-700 underline">Lesson 13 →</Link>
       </div>
     </main>
   );

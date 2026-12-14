@@ -77,4 +77,4 @@ Show a bar for each candidate k using training-only validation means. When a lea
 
 Pass when the script reproduces the baseline and final accuracy, the graph uses the training-only validation means, the report correctly computes Virginica recall, and the learner explains why one 30-example test set is limited evidence. Show which criteria require revision when the project falls short.
 
-This lesson draft needs its interactive page and learner assessment before publication.
+The interactive page and four-question assessment are implemented. Verify the preview interaction and account persistence before publication.

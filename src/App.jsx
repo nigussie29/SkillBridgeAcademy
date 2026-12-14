@@ -30,6 +30,7 @@ import AIFoundationsLessonNine from "./pages/schools/AIFoundationsLessonNine.jsx
 import AIFoundationsLessonTen from "./pages/schools/AIFoundationsLessonTen.jsx";
 import AIFoundationsLessonEleven from "./pages/schools/AIFoundationsLessonEleven.jsx";
 import AIFoundationsLessonTwelve from "./pages/schools/AIFoundationsLessonTwelve.jsx";
+import AIFoundationsLessonThirteen from "./pages/schools/AIFoundationsLessonThirteen.jsx";
 import AIFoundationsCoursePage from "./pages/AIFoundationsCoursePage.jsx";
 import MathematicsSchool from "./pages/schools/Mathematics";
 import AlgebraTwo from "./pages/library/highschool/AlgebraTwo.jsx";
@@ -145,6 +146,7 @@ export default function App() {
 <Route path="/schools/artificial-intelligence/ai-foundations/module-1/lesson-10" element={<AIFoundationsLessonTen />} />
 <Route path="/schools/artificial-intelligence/ai-foundations/module-1/lesson-11" element={<AIFoundationsLessonEleven />} />
 <Route path="/schools/artificial-intelligence/ai-foundations/module-1/lesson-12" element={<AIFoundationsLessonTwelve />} />
+<Route path="/schools/artificial-intelligence/ai-foundations/module-1/lesson-13" element={<AIFoundationsLessonThirteen />} />
           <Route
 path="/schools/mathematics"
   element={<MathematicsSchool />}
