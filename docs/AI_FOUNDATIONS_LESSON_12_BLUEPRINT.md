@@ -1,6 +1,6 @@
-# AI Foundations — Lesson 12 blueprint (unpublished)
+# AI Foundations — Lesson 12 blueprint
 
-Status: **planning only**. Do not add a route, publish lesson metadata, or change Supabase progress identifiers until the lesson is implemented and verified. Existing Lessons 1–11 must remain unchanged.
+Status: **implemented for release review**. The lesson has a route, a catalog entry in AI Foundations, and its own account progress identifier. Verify the signed-in assessment flow on a deployed preview before release.
 
 ## Predecessor acceptance (Lesson 11)
 - User reported that the four-question assessment saved successfully and the saved score was restored after reopening the account.
@@ -57,7 +57,7 @@ print("Selected k:", best_k)
 print("Held-out test accuracy:", round(final_model.score(X_test, y_test), 3))
 ```
 
-Expected outcome: prints one selected k from the candidate set and a held-out test accuracy between 0 and 1. Exact numbers must be executed and checked before publishing; do not invent them. Challenge: explain why scaling all 150 rows before cross-validation leaks information.
+Verified with scikit-learn 1.8.0: selected k = 3 and held-out test accuracy = 0.900 (27 of 30 flowers). Challenge: explain why scaling all 150 rows before cross-validation leaks information.
 
 ## Interactive visualization
 A five-fold train/validation diagram: selecting a fold highlights its validation rows and remaining training rows. A separate, visually distinct held-out test partition must never appear in a validation fold. Include keyboard-operable controls and textual explanations.

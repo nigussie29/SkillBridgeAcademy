@@ -73,10 +73,7 @@ assert.match(lesson11, /getAiLessonProgress\(user\.id,"ai-foundations-m1-l11"\)/
 assert.match(lesson11, /saveAiLessonProgress\(user\.id,score,questions\.length,"ai-foundations-m1-l11"\)/, "Lesson 11 saves its own progress");
 console.log("PASS: Lesson 11 quiz, navigation, graph and progress source contracts");
 
-// Lesson 12 is intentionally unpublished until route, database and browser gates pass.
 const lesson12 = read("src/pages/schools/AIFoundationsLessonTwelve.jsx");
-assert.ok(!published.some((lesson) => lesson.path.endsWith("/lesson-12")), "Lesson 12 must remain unpublished");
-assert.ok(!app.includes(`path="${AI_FOUNDATIONS_BASE}/module-1/lesson-12"`), "Lesson 12 route must not be enabled prematurely");
 assert.match(lesson12, /const folds = \[0, 1, 2, 3, 4\]/, "Lesson 12 has five validation folds");
 assert.match(lesson12, /aria-pressed=\{fold === i\}/, "Lesson 12 fold selector communicates selection");
 assert.match(lesson12, /grid grid-cols-1 gap-2 sm:grid-cols-5/, "Lesson 12 fold diagram stacks on phones and uses five columns on wider screens");
@@ -87,12 +84,16 @@ assert.match(lesson12, /These five scores are an arithmetic teaching example/, "
 assert.match(lesson12, /StratifiedKFold\(n_splits=5, shuffle=True, random_state=42\)/, "Lesson 12 Python uses stratified cross-validation");
 assert.match(lesson12, /make_pipeline\(StandardScaler\(\), KNeighborsClassifier\(n_neighbors=k\)\)/, "Lesson 12 fits scaling within CV folds");
 assert.match(lesson12, /const complete = questions\.every\(\(_, i\) => answers\[i\] !== undefined\)/, "Lesson 12 checks quiz completeness");
-assert.match(lesson12, /disabled=\{!complete\} onClick=\{\(\) => setChecked\(true\)\}/, "Lesson 12 blocks incomplete quiz checks");
+assert.match(lesson12, /disabled=\{!complete \|\| saveStatus === "saving"\} onClick=\{\(\) => setChecked\(true\)\}/, "Lesson 12 blocks incomplete quiz checks");
 assert.match(lesson12, /setChecked\(false\)/, "Lesson 12 invalidates checked feedback on answer changes");
-assert.match(lesson12, /This unpublished draft does not save account progress/, "Lesson 12 labels progress as unsaved");
-assert.doesNotMatch(lesson12, /saveAiLessonProgress/, "Lesson 12 must not imply account saving before migration verification");
 assert.match(lesson12, /CodingAndLumineryLab/, "Lesson 12 includes Python and Luminery practice");
 // Lesson 12 must preserve the complete four-question assessment contract.
+assert.ok(published.some(lesson => lesson.path.endsWith("/lesson-12")), "Lesson 12 is listed in the course");
+assert.ok(lesson11.includes('module-1/lesson-12'), "Lesson 11 links to Lesson 12");
+assert.match(lesson12, /const canSave = userId && checked && complete/, "Lesson 12 requires a checked quiz to save");
+assert.match(lesson12, /if \(!canSave\) return;/, "Lesson 12 enforces the save guard");
+assert.match(lesson12, /saveAiLessonProgress\(userId, score, questions.length, lessonId\)/, "Lesson 12 saves its own result");
+assert.match(lesson12, /getAiLessonProgress\(userId, lessonId\)/, "Lesson 12 restores its own result");
 const lesson12QuizStart = lesson12.indexOf("const questions = [");
 const lesson12QuizEnd = lesson12.indexOf("];", lesson12QuizStart);
 assert.ok(lesson12QuizStart >= 0 && lesson12QuizEnd > lesson12QuizStart, "Lesson 12 quiz definitions exist");
@@ -108,9 +109,8 @@ assert.match(lesson12, /test_size=0\.2, random_state=42, stratify=y/, "Lesson 12
 assert.match(lesson12, /cross_val_score\(pipeline, X_train, y_train, cv=cv\)/, "Lesson 12 selects k from training-only cross-validation");
 assert.match(lesson12, /model\.fit\(X_train, y_train\)/, "Lesson 12 final model fits on training data");
 assert.match(lesson12, /model\.score\(X_test, y_test\)/, "Lesson 12 evaluates the held-out test partition");
-console.log("PASS: Unpublished Lesson 12 quiz and train/test separation source contracts");
+console.log("PASS: Lesson 12 quiz and train/test separation source contracts");
 
-console.log("PASS: Unpublished Lesson 12 fold, Python, quiz, and publication guards");
 
 console.log("PASS: Course metadata, legacy progress API, and migration presence");
 console.log("NOTE: Source checks only. They do not verify Supabase migration execution, live quiz saves, or production browser behavior.");
